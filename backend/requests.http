@@ -1,0 +1,49 @@
+@accessToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5ZjNhMmIxMi01NjRkLTQwOGMtYTE5MC00YjNkNWY5OTQ0MzAiLCJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwiaWF0IjoxNzk1Nzc1OTAzLCJleHAiOjE3OTU3NzY4MDN9.3SmKsS8h5CmHTvKE5kcqOqdwZYLECR-U1uxtzsb95z4
+### Registration API
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Vivek Sankpal",
+  "email": "harshaddesai1465@gmail.com",
+  "mobile": "9876543210",
+  "dateOfBirth": "2002-05-15",
+  "gender": "MALE",
+  "password": "Vivek@12345",
+  "confirmPassword": "Vivek@12345"
+}
+
+### Resend OTP
+POST http://localhost:3000/auth/resend-otp
+Content-Type: application/json
+
+{
+  "email": "viveksankpal22@gmail.com"
+}
+### LOGIN API
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Test@12345"
+}
+### GET PROTECTED PROFILE
+GET http://localhost:3000/auth/profile
+Authorization: Bearer {{accessToken}}
+
+### UPLOAD PROFILE IMAGE
+POST http://localhost:3000/auth/documents
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=MyBoundary
+
+--MyBoundary
+Content-Disposition: form-data; name="type"
+
+PROFILE_IMAGE
+--MyBoundary
+Content-Disposition: form-data; name="file"; filename="profile.jpg"
+Content-Type: image/jpeg
+
+< ./test-files/profile.jpg
+--MyBoundary--

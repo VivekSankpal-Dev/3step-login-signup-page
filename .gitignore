@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build output
+dist/
+build/
+
+# Uploaded files
+backend/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+# Agent-specific files
+**/.agents/
+**/.claude/
+backend/AGENTS.md
+backend/CLAUDE.md
+
+# Test files and fixtures
+backend/test/
+backend/test-files/
+backend/src/**/*.spec.ts
+
+# Generated TypeScript cache
+*.tsbuildinfo

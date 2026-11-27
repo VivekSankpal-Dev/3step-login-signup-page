@@ -1,0 +1,17 @@
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: task01-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: signup_user
+      POSTGRES_PASSWORD: signup_password
+      POSTGRES_DB: signup_login_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
