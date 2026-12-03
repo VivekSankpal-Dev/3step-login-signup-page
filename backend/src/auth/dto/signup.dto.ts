@@ -29,6 +29,11 @@ export class SignupDto {
   @Matches(/^\+?[0-9]{10,15}$/)
   mobile: string;
 
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(300)
+  address: string;
+
   @IsDateString()
   dateOfBirth: string;
 

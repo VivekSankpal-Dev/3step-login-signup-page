@@ -2,42 +2,49 @@
 node_modules/
 **/node_modules/
 
-# Environment files
-.env
-.env.*
-!.env.example
-**/.env
-**/.env.*
-!**/.env.example
-
 # Build output
 dist/
 build/
+coverage/
+.next/
 
-# Uploaded files
-backend/uploads/
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
 # Logs
 *.log
 npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# OS files
+# Prisma
+**/prisma/*.db
+**/prisma/*.db-journal
+
+# IDE and editor
+.vscode/
+.idea/
+
+# Operating system
 .DS_Store
 Thumbs.db
+Desktop.ini
 
-# IDE
-.vscode/*
-!.vscode/extensions.json
-# Agent-specific files
-**/.agents/
-**/.claude/
+# Temporary files
+*.tmp
+*.temp
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Debug and lint output
+lint-errors.txt
+
+# Test uploads
+backend/test-files/
+
+# Local AI instruction files
 backend/AGENTS.md
 backend/CLAUDE.md
-
-# Test files and fixtures
-backend/test/
-backend/test-files/
-backend/src/**/*.spec.ts
-
-# Generated TypeScript cache
-*.tsbuildinfo

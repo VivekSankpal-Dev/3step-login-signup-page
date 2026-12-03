@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -27,6 +26,7 @@ import { UploadDocumentDto } from './dto/upload-document.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { RegistrationGuard } from './guards/registration.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -38,6 +38,13 @@ export class AuthController {
   @Post('register')
   register(@Body() dto: SignupDto) {
     return this.authService.register(dto);
+  }
+
+  // Send OTP only after all three required documents are uploaded.
+  @Post('send-otp')
+  @UseGuards(RegistrationGuard)
+  sendOtp(@Req() req: any) {
+    return this.authService.sendOtpForRegistration(req.user.userId);
   }
 
   // =========================
@@ -72,27 +79,29 @@ export class AuthController {
   getProfile(@Req() req: any) {
     return this.authService.getProfile(req.user.userId);
   }
+    // =========================
+  // SAVE BIO DURING REGISTRATION
+  // =========================
+  @Patch('registration/bio')
+  @UseGuards(RegistrationGuard)
+  updateRegistrationBio(@Body() dto: UpdateProfileDto, @Req() req: any) {
+    return this.authService.updateProfile(req.user.userId, dto);
+  }
 
   // =========================
   // UPDATE PROFILE
   // =========================
   @Patch('profile')
   @UseGuards(JwtAuthGuard)
-  updateProfile(
-    @Body() dto: UpdateProfileDto,
-    @Req() req: any,
-  ) {
-    return this.authService.updateProfile(
-      req.user.userId,
-      dto,
-    );
+  updateProfile(@Body() dto: UpdateProfileDto, @Req() req: any) {
+    return this.authService.updateProfile(req.user.userId, dto);
   }
 
   // =========================
   // UPLOAD DOCUMENT
   // =========================
   @Post('documents')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(RegistrationGuard)
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
@@ -100,17 +109,11 @@ export class AuthController {
         fileSize: 5 * 1024 * 1024,
       },
       fileFilter: (req, file, callback) => {
-        const allowedTypes = [
-          'image/jpeg',
-          'image/png',
-          'application/pdf',
-        ];
+        const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
 
         if (!allowedTypes.includes(file.mimetype)) {
           return callback(
-            new BadRequestException(
-              'Only JPG, PNG and PDF files are allowed',
-            ),
+            new BadRequestException('Only JPG, PNG and PDF files are allowed'),
             false,
           );
         }
@@ -128,11 +131,44 @@ export class AuthController {
       throw new BadRequestException('Please upload a file');
     }
 
-    return this.authService.uploadDocument(
-      req.user.userId,
-      file,
-      dto.type,
-    );
+    return this.authService.uploadDocument(req.user.userId, file, dto.type);
+  }
+
+  // =========================
+  // DASHBOARD UPLOAD / REPLACE DOCUMENT
+  // =========================
+  @Post('dashboard/documents')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+      },
+      fileFilter: (req, file, callback) => {
+        const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+
+        if (!allowedTypes.includes(file.mimetype)) {
+          return callback(
+            new BadRequestException('Only JPG, PNG and PDF files are allowed'),
+            false,
+          );
+        }
+
+        callback(null, true);
+      },
+    }),
+  )
+  uploadDashboardDocument(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: UploadDocumentDto,
+    @Req() req: any,
+  ) {
+    if (!file) {
+      throw new BadRequestException('Please upload a file');
+    }
+
+    return this.authService.replaceDocument(req.user.userId, file, dto.type);
   }
 
   // =========================
@@ -140,13 +176,7 @@ export class AuthController {
   // =========================
   @Delete('documents/:id')
   @UseGuards(JwtAuthGuard)
-  deleteDocument(
-    @Param('id') id: string,
-    @Req() req: any,
-  ) {
-    return this.authService.deleteDocument(
-      req.user.userId,
-      id,
-    );
+  deleteDocument(@Param('id') id: string, @Req() req: any) {
+    return this.authService.deleteDocument(req.user.userId, id);
   }
 }

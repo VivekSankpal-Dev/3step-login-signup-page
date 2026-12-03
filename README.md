@@ -1,169 +1,116 @@
-# Multi-Step Signup & Login System
+# TaskFlow — Multi-Step Signup & Login System
 
-A full-stack authentication application built using React, TypeScript, NestJS, PostgreSQL, and Prisma.
+A full-stack authentication application built with React, TypeScript, NestJS, PostgreSQL, Prisma and Docker.
+
+## Required user journey
+
+1. **Create account:** enter name, email, mobile, date of birth, gender, address and password.
+2. **Upload documents:** upload a JPG/PNG profile image, identity proof and address proof (PDF/JPG/PNG, maximum 5 MB each).
+3. **Email verification:** the backend sends a six-digit OTP after all three documents have been uploaded. OTP expires in 5 minutes; resend is available; five incorrect attempts are allowed per OTP.
+4. **Login:** only verified accounts can log in with email and password.
+5. **Dashboard:** successful login returns a JWT; the profile/dashboard API requires that token.
 
 ## Features
 
-### 1. Multi-Step Registration
-- Personal information form
-- Email and mobile number validation
-- Date of birth and gender
-- Password and confirm password
-- Password hashing using bcrypt
+- bcrypt password hashing and DTO validation
+- Registration-only JWT for pre-verification document uploads
+- Six-digit hashed OTP, five-minute expiry, resend and attempt limit
+- JWT-protected profile and profile update
+- Multer uploads with MIME and 5 MB checks
+- PostgreSQL relationships and Prisma migrations
+- Swagger documentation at `/api/docs`
+- Docker Compose with persistent PostgreSQL volume
 
-### 2. Document Upload
-- Profile image upload
-- Identity proof upload
-- Address proof upload
-- File type and size validation
-- View and delete uploaded documents
-- Optional user bio
-
-### 3. Email OTP Verification
-- Six-digit OTP verification
-- OTP expires after 5 minutes
-- Resend OTP functionality
-- Maximum 5 incorrect attempts
-- Account activation after successful verification
-
-### 4. Login & Authentication
-- Email and password login
-- JWT-based authentication
-- Protected API routes
-- User profile management
-- Logout functionality
-
-## Technology Stack
-
-**Frontend**
-- React
-- TypeScript
-- React Hooks
-- React Hook Form
-- Zod
-
-**Backend**
-- NestJS
-- REST API
-- JWT
-- Passport
-- bcrypt
-- Multer
-- Nodemailer
-- Swagger
-
-**Database & Tools**
-- PostgreSQL
-- Prisma ORM
-- Docker
-- Git and GitHub
-
-## Project Structure
+## Project structure
 
 ```text
 Task01-Signup-Login/
 ├── backend/
-│   ├── prisma/
-│   ├── src/
-│   ├── uploads/
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   └── package.json
+│   ├── prisma/schema.prisma
+│   ├── prisma/migrations/
+│   ├── src/auth/
+│   ├── Dockerfile
+│   └── .env.example
+├── frontend/src/
 ├── docker-compose.yml
+├── requests.http
 └── README.md
 ```
 
-## Prerequisites
+## Setup
 
-- Node.js
-- npm
-- Docker Desktop
-- Git
+### 1. Configure environment
 
-## Installation & Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Task01-Signup-Login
+```powershell
+Copy-Item backend/.env.example backend/.env
 ```
 
-### 2. Start PostgreSQL
+Edit `backend/.env` locally. Set a long random `JWT_SECRET` and valid SMTP credentials. Never commit `.env`.
 
-```bash
-docker compose up -d
+For local backend development, use:
+`DATABASE_URL="postgresql://signup_user:signup_password@localhost:5432/signup_login_db?schema=public"`
+
+Docker Compose overrides the database host to `postgres` inside the container network.
+
+### 2. Start PostgreSQL and backend with Docker
+
+```powershell
+docker compose up -d --build
+docker compose ps
+docker compose logs backend --tail=50
 ```
 
-### 3. Configure Backend
+The backend runs at `http://localhost:3000`; Swagger is at `http://localhost:3000/api/docs`.
 
-```bash
-cd backend
-npm install
-```
+### 3. Start frontend
 
-Create a `.env` file using `.env.example` and configure the database, JWT, and SMTP credentials.
+In a second terminal:
 
-### 4. Run Database Migration
-
-```bash
-npx prisma migrate deploy
-npx prisma generate
-```
-
-### 5. Start Backend
-
-```bash
-npm run start:dev
-```
-
-Backend URL: `http://localhost:3000`
-
-Swagger API Documentation: `http://localhost:3000/api/docs`
-
-### 6. Start Frontend
-
-Open another terminal:
-
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Open the frontend URL displayed in the terminal.
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`).
 
-## API Endpoints
+### 4. Local backend development (optional)
 
-| Method | Endpoint | Description |
+If you prefer running NestJS outside Docker, start PostgreSQL first, then:
+
+```powershell
+cd backend
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run start:dev
+```
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/auth/register` | Register user |
-| POST | `/auth/verify-otp` | Verify email OTP |
-| POST | `/auth/resend-otp` | Resend OTP |
-| POST | `/auth/login` | Login |
-| GET | `/auth/profile` | Get user profile |
-| PATCH | `/auth/profile` | Update profile |
-| POST | `/auth/documents` | Upload documents |
-| DELETE | `/auth/documents/:id` | Delete document |
+| POST | `/auth/register` | Save personal details and return short-lived registration token |
+| POST | `/auth/documents` | Upload required documents using registration token |
+| POST | `/auth/send-otp` | Send OTP after all required documents exist |
+| POST | `/auth/verify-otp` | Verify OTP and activate account |
+| POST | `/auth/resend-otp` | Resend OTP by registered email |
+| POST | `/auth/login` | Login and receive access JWT |
+| GET | `/auth/profile` | Get current user's profile (JWT required) |
+| PATCH | `/auth/profile` | Update bio (JWT required) |
+| DELETE | `/auth/documents/:id` | Delete own document (JWT required by API implementation) |
 
-## Environment Variables
+See `requests.http` for REST Client request examples. Swagger UI is available at `/api/docs`.
 
-Refer to `backend/.env.example` for the required environment variables.
+## Security notes
 
-Never commit your actual `.env` file or secret credentials.
+- Registration token expires after 30 minutes and is intended only for document uploads and sending OTP.
+- Access token expires after 15 minutes.
+- OTP is stored as a bcrypt hash, never as plain text.
+- File extensions are assigned from the validated MIME type.
+- Use a fresh Gmail App Password; do not share it or commit it.
+- For production, use HTTPS, stricter CORS, rate limiting, stronger file-content inspection and token revocation/refresh strategy.
 
-## Security
+## GitHub submission
 
-- Password hashing with bcrypt
-- JWT-based authentication
-- Protected routes
-- DTO validation
-- OTP expiration and attempt limits
-- File type and size validation
-
-## Author
-
-**Vivek Sankpal**
-
+Commit the source, migrations, Docker configuration, `.env.example`, README and REST Client collection. Do not commit `.env`, uploaded personal documents, `node_modules`, `dist` or secrets.

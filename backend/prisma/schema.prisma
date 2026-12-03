@@ -21,42 +21,43 @@ enum DocumentType {
 }
 
 model User {
-  id              String      @id @default(uuid())
-  fullName        String
-  email           String      @unique
-  mobile          String
-  dateOfBirth     DateTime
-  gender          Gender
-  password        String
-  bio             String?
-  isVerified      Boolean     @default(false)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id          String   @id @default(uuid())
+  fullName    String
+  email       String   @unique
+  mobile      String
+  address     String
+  dateOfBirth DateTime
+  gender      Gender
+  password    String
+  bio         String?
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  documents       Document[]
-  otp             Otp?
+  documents Document[]
+  otp       Otp?
 }
 
 model Document {
-  id           String       @id @default(uuid())
-  userId       String
-  type         DocumentType
-  fileName     String
-  filePath     String
-  mimeType     String
-  fileSize     Int
-  createdAt    DateTime     @default(now())
+  id        String       @id @default(uuid())
+  userId    String
+  type      DocumentType
+  fileName  String
+  filePath  String
+  mimeType  String
+  fileSize  Int
+  createdAt DateTime     @default(now())
 
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Otp {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  codeHash    String
-  expiresAt   DateTime
-  attempts    Int      @default(0)
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -10,6 +10,7 @@ CREATE TABLE "User" (
     "fullName" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "mobile" TEXT NOT NULL,
+    "address" TEXT NOT NULL,
     "dateOfBirth" TIMESTAMP(3) NOT NULL,
     "gender" "Gender" NOT NULL,
     "password" TEXT NOT NULL,
