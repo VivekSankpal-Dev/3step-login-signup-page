@@ -1,70 +1,195 @@
-# TaskFlow — Multi-Step Signup & Login System
+# Three-Step Signup & Login System
 
-A full-stack authentication application built with React, TypeScript, NestJS, PostgreSQL, Prisma and Docker.
-
-## Required user journey
-
-1. **Create account:** enter name, email, mobile, date of birth, gender, address and password.
-2. **Upload documents:** upload a JPG/PNG profile image, identity proof and address proof (PDF/JPG/PNG, maximum 5 MB each).
-3. **Email verification:** the backend sends a six-digit OTP after all three documents have been uploaded. OTP expires in 5 minutes; resend is available; five incorrect attempts are allowed per OTP.
-4. **Login:** only verified accounts can log in with email and password.
-5. **Dashboard:** successful login returns a JWT; the profile/dashboard API requires that token.
+A full-stack authentication application built using **React, TypeScript, NestJS, PostgreSQL, Prisma and Docker**. The application provides a secure multi-step user registration process with profile details, document uploads, email OTP verification, login and a protected dashboard.
 
 ## Features
 
-- bcrypt password hashing and DTO validation
-- Registration-only JWT for pre-verification document uploads
-- Six-digit hashed OTP, five-minute expiry, resend and attempt limit
-- JWT-protected profile and profile update
-- Multer uploads with MIME and 5 MB checks
-- PostgreSQL relationships and Prisma migrations
-- Swagger documentation at `/api/docs`
-- Docker Compose with persistent PostgreSQL volume
+- Three-step user registration process
+- Personal information and profile details
+- Optional bio field with a maximum length of 300 characters
+- Password hashing using bcrypt
+- Input validation using DTOs
+- Registration-only JWT for pre-verification operations
+- Profile image and document uploads
+- Email verification using a six-digit OTP
+- OTP expiration and attempt limit
+- OTP resend functionality
+- Login restricted to verified accounts
+- JWT-protected profile and dashboard APIs
+- Profile viewing and updating
+- Password change functionality
+- PostgreSQL database with Prisma ORM
+- Docker Compose configuration
+- REST API testing using `requests.http`
 
-## Project structure
+## User Registration Workflow
+
+### Step 1: Account Information
+
+The user provides the required personal and account details:
+
+- Full name
+- Email address
+- Mobile number
+- Date of birth
+- Gender
+- Address
+- Password and confirm password
+
+### Step 2: Profile and Documents
+
+The user can provide additional profile information and upload the required documents.
+
+- Profile image
+- Identity proof
+- Address proof
+- Optional bio (maximum 300 characters)
+
+The application validates the uploaded files according to the configured file type and size restrictions.
+
+### Step 3: Email Verification
+
+- The backend sends a six-digit OTP to the registered email address after the required documents have been uploaded.
+- The OTP is stored as a bcrypt hash.
+- OTP validity is limited to five minutes.
+- Users can request a new OTP.
+- A maximum of five incorrect attempts is allowed for an OTP.
+
+After successful email verification, the account becomes eligible for login.
+
+### Login and Dashboard
+
+- Users log in using their registered email and password.
+- Only verified accounts can log in.
+- Successful login returns an access JWT.
+- Protected APIs require a valid JWT.
+- Users can view and update their profile.
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React.js, TypeScript |
+| Build Tool | Vite |
+| Styling | CSS |
+| Backend | NestJS |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Authentication | JWT, Passport |
+| Password Hashing | bcryptjs |
+| Email Service | Nodemailer |
+| File Upload | Multer |
+| Containerization | Docker, Docker Compose |
+| API Testing | REST Client |
+
+## Project Structure
 
 ```text
-Task01-Signup-Login/
+3step-login-signup-page/
+│
 ├── backend/
-│   ├── prisma/schema.prisma
-│   ├── prisma/migrations/
-│   ├── src/auth/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   └── schema.prisma
+│   │
+│   ├── src/
+│   │   ├── auth/
+│   │   │   ├── dto/
+│   │   │   ├── guards/
+│   │   │   ├── strategies/
+│   │   │   ├── auth.controller.ts
+│   │   │   └── auth.service.ts
+│   │   │
+│   │   ├── prisma/
+│   │   ├── app.module.ts
+│   │   └── main.ts
+│   │
 │   ├── Dockerfile
-│   └── .env.example
-├── frontend/src/
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── App.css
+│   │   └── index.css
+│   └── package.json
+│
 ├── docker-compose.yml
 ├── requests.http
+├── .gitignore
 └── README.md
 ```
 
-## Setup
+## Installation and Setup
 
-### 1. Configure environment
+### 1. Prerequisites
+
+Install the following tools:
+
+- Node.js and npm
+- Docker Desktop
+- Git
+- Visual Studio Code (recommended)
+
+### 2. Clone the Repository
+
+```powershell
+git clone https://github.com/VivekSankpal-Dev/3step-login-signup-page.git
+
+cd 3step-login-signup-page
+```
+
+### 3. Configure Environment Variables
+
+Create the backend environment file:
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
 ```
 
-Edit `backend/.env` locally. Set a long random `JWT_SECRET` and valid SMTP credentials. Never commit `.env`.
+Configure the required database, JWT and SMTP environment variables in `backend/.env`.
 
-For local backend development, use:
-`DATABASE_URL="postgresql://signup_user:signup_password@localhost:5432/signup_login_db?schema=public"`
+Use a strong random JWT secret and valid SMTP credentials.
 
-Docker Compose overrides the database host to `postgres` inside the container network.
+For local backend development, the PostgreSQL connection URL should use `localhost`:
 
-### 2. Start PostgreSQL and backend with Docker
+```env
+DATABASE_URL="postgresql://signup_user:signup_password@localhost:5432/signup_login_db?schema=public"
+```
+
+When running inside Docker Compose, the database hostname must refer to the PostgreSQL service on the Docker network.
+
+**Security:** Never commit `.env` files, SMTP passwords, JWT secrets or other credentials to GitHub.
+
+### 4. Start PostgreSQL and Backend Using Docker
+
+From the project root directory, run:
 
 ```powershell
 docker compose up -d --build
+```
+
+Check the running containers:
+
+```powershell
 docker compose ps
+```
+
+Check backend logs:
+
+```powershell
 docker compose logs backend --tail=50
 ```
 
-The backend runs at `http://localhost:3000`; Swagger is at `http://localhost:3000/api/docs`.
+The backend API is available at:
 
-### 3. Start frontend
+```text
+http://localhost:3000
+```
 
-In a second terminal:
+### 5. Start the Frontend
+
+Open a second terminal:
 
 ```powershell
 cd frontend
@@ -72,11 +197,17 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (normally `http://localhost:5173`).
+Open the Vite development URL shown in the terminal. Normally:
 
-### 4. Local backend development (optional)
+```text
+http://localhost:5173
+```
 
-If you prefer running NestJS outside Docker, start PostgreSQL first, then:
+### 6. Local Backend Development (Optional)
+
+If you want to run NestJS outside Docker, first ensure PostgreSQL is running.
+
+Then execute:
 
 ```powershell
 cd backend
@@ -86,31 +217,86 @@ npx prisma migrate deploy
 npm run start:dev
 ```
 
-## API endpoints
+## API Endpoints
+
+The following endpoints correspond to the known authentication implementation:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/auth/register` | Save personal details and return short-lived registration token |
-| POST | `/auth/documents` | Upload required documents using registration token |
-| POST | `/auth/send-otp` | Send OTP after all required documents exist |
-| POST | `/auth/verify-otp` | Verify OTP and activate account |
-| POST | `/auth/resend-otp` | Resend OTP by registered email |
-| POST | `/auth/login` | Login and receive access JWT |
-| GET | `/auth/profile` | Get current user's profile (JWT required) |
-| PATCH | `/auth/profile` | Update bio (JWT required) |
-| DELETE | `/auth/documents/:id` | Delete own document (JWT required by API implementation) |
+| POST | `/auth/signup` | Register a new user |
+| POST | `/auth/send-otp` | Send email verification OTP |
+| POST | `/auth/verify-otp` | Verify email OTP |
+| POST | `/auth/login` | Authenticate a verified user |
+| GET | `/auth/profile` | Retrieve authenticated user profile |
+| PATCH | `/auth/profile` | Update profile information |
+| PATCH | `/auth/registration/bio` | Update bio during registration |
+| PATCH | `/auth/change-password` | Change account password |
 
-See `requests.http` for REST Client request examples. Swagger UI is available at `/api/docs`.
+Document upload, replacement and deletion routes are implemented separately. Refer to the backend controller and `requests.http` for their exact paths and request formats.
 
-## Security notes
+## Database and Prisma
 
-- Registration token expires after 30 minutes and is intended only for document uploads and sending OTP.
-- Access token expires after 15 minutes.
-- OTP is stored as a bcrypt hash, never as plain text.
-- File extensions are assigned from the validated MIME type.
-- Use a fresh Gmail App Password; do not share it or commit it.
-- For production, use HTTPS, stricter CORS, rate limiting, stronger file-content inspection and token revocation/refresh strategy.
+The project uses PostgreSQL as its relational database and Prisma as its ORM.
 
-## GitHub submission
+The database includes models for:
 
-Commit the source, migrations, Docker configuration, `.env.example`, README and REST Client collection. Do not commit `.env`, uploaded personal documents, `node_modules`, `dist` or secrets.
+- User
+- Document
+- OTP
+
+To generate the Prisma client:
+
+```powershell
+cd backend
+npx prisma generate
+```
+
+To apply existing migrations:
+
+```powershell
+npx prisma migrate deploy
+```
+
+To inspect database records during development:
+
+```powershell
+npx prisma studio
+```
+
+## Security
+
+The application includes the following security measures:
+
+- Passwords are hashed using bcryptjs.
+- OTP values are stored as hashes.
+- Registration operations use a separate registration token.
+- Protected APIs require JWT authentication.
+- DTO validation is used for incoming request data.
+- Uploaded files are validated by the backend.
+- OTP verification includes expiration and attempt restrictions.
+
+For production deployment, consider HTTPS, rate limiting, stricter CORS configuration, file-content inspection, token revocation and a refresh-token strategy.
+
+## API Testing
+
+The repository includes a `requests.http` file containing REST Client examples for testing the authentication workflow.
+
+You can use the REST Client extension in Visual Studio Code to execute API requests.
+
+## GitHub Repository
+
+Project source code:
+
+[Three-Step Signup & Login System](https://github.com/VivekSankpal-Dev/3step-login-signup-page)
+
+## Future Improvements
+
+- Enhanced authentication and session management
+- Improved file validation and storage
+- Additional profile management features
+- Better API monitoring and error handling
+- Production deployment and performance optimization
+
+---
+
+**Developed using React, TypeScript, NestJS, PostgreSQL, Prisma and Docker.**
