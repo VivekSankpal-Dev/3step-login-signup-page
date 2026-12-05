@@ -65,23 +65,104 @@ export class AuthService {
   // SEND OTP EMAIL
   // =========================
 
+  private escapeHtml(value: string) {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
   private async sendOtpEmail(email: string, fullName: string, otp: string) {
     const { transporter, smtpFrom } = this.createTransporter();
+    const safeFullName = this.escapeHtml(fullName);
+    const safeOtp = this.escapeHtml(otp);
 
     try {
       await transporter.sendMail({
         from: smtpFrom,
         to: email,
-        subject: 'Email Verification OTP',
+        subject: 'Your TaskFlow verification code',
         html: `
-          <div style="font-family: Arial, sans-serif;">
-            <h2>Email Verification</h2>
-            <p>Hello ${fullName},</p>
-            <p>Your verification OTP is:</p>
-            <h1>${otp}</h1>
-            <p>This OTP expires in 5 minutes.</p>
-            <p>Please do not share this OTP with anyone.</p>
-          </div>
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <title>TaskFlow Verification Code</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7fb; font-family:Arial, Helvetica, sans-serif;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; background-color:#f4f7fb;">
+                <tr>
+                  <td align="center" style="padding:32px 16px;">
+                    <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 8px 30px rgba(15,23,42,0.08);">
+                      <tr>
+                        <td style="padding:28px 36px; background:linear-gradient(135deg,#4f46e5,#6366f1);">
+                          <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td style="width:40px; height:40px; background-color:#ffffff; border-radius:10px; text-align:center; vertical-align:middle; color:#4f46e5; font-size:20px; font-weight:700;">T</td>
+                              <td style="padding-left:12px; color:#ffffff; font-size:22px; font-weight:700;">TaskFlow</td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:36px 36px 24px;">
+                          <p style="margin:0 0 12px; color:#0f172a; font-size:18px; line-height:28px;">
+                            Hello ${safeFullName},
+                          </p>
+                          <h1 style="margin:0 0 12px; color:#0f172a; font-size:26px; line-height:34px; font-weight:700;">
+                            Verify your TaskFlow account
+                          </h1>
+                          <p style="margin:0; color:#64748b; font-size:16px; line-height:26px;">
+                            Use the following 6-digit verification code to complete your sign-in process:
+                          </p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="center" style="padding:8px 36px 28px;">
+                          <div style="box-sizing:border-box; width:100%; padding:22px 16px; background-color:#eef2ff; border:1px solid #c7d2fe; border-radius:12px;">
+                            <span style="display:block; color:#4f46e5; font-size:36px; line-height:44px; letter-spacing:10px; font-weight:800; font-family:'Courier New', monospace;">
+                              ${safeOtp}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:0 36px 28px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-radius:10px; background-color:#fff7ed; border-left:4px solid #f97316;">
+                            <tr>
+                              <td style="padding:14px 16px; color:#9a3412; font-size:14px; line-height:22px;">
+                                <strong>Expires in 5 minutes.</strong> For your security, this code can only be used once.
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:0 36px 36px;">
+                          <p style="margin:0; color:#475569; font-size:14px; line-height:22px;">
+                            <strong style="color:#0f172a;">Security reminder:</strong> Never share this code with anyone. TaskFlow employees or support staff will never ask you for your OTP.
+                          </p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:24px 36px; background-color:#f8fafc; border-top:1px solid #e2e8f0; text-align:center;">
+                          <p style="margin:0 0 6px; color:#64748b; font-size:13px; line-height:20px;">
+                            &copy; 2026 TaskFlow. All rights reserved.
+                          </p>
+                          <p style="margin:0; color:#94a3b8; font-size:12px; line-height:18px;">
+                            This is an automated security email. Please do not reply.
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </body>
+          </html>
         `,
       });
     } catch (error) {
